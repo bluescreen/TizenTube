@@ -19,7 +19,7 @@ const PORT = global.isTizenTube ? 8095 : 8085;
 // IPv4 bridges and a fixed set of files, so the relay cannot be aimed at the internet or the TV itself.
 const http = require('http');
 const DENKVIS_BRIDGE = /^(10\.\d{1,3}\.\d{1,3}\.\d{1,3}|192\.168\.\d{1,3}\.\d{1,3}|172\.(1[6-9]|2\d|3[01])\.\d{1,3}\.\d{1,3}):(\d{2,5})$/;
-const DENKVIS_FILE = /^(tube\.js|tube\.css|feed|fonts\/[a-z]+\.ttf)$/;
+const DENKVIS_FILE = /^(tube\.css|feed|fonts\/[a-z]+\.ttf)$/;
 
 app.get(/^\/denkvis\/([^/]+)\/(.+)$/, (req, res) => {
     const bridge = req.params[0];

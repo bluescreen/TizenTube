@@ -50439,7 +50439,7 @@ var PORT = commonjsGlobal.isTizenTube ? 8095 : 8085;
 // IPv4 bridges and a fixed set of files, so the relay cannot be aimed at the internet or the TV itself.
 var http = require$$7$1;
 var DENKVIS_BRIDGE = /^(10\.\d{1,3}\.\d{1,3}\.\d{1,3}|192\.168\.\d{1,3}\.\d{1,3}|172\.(1[6-9]|2\d|3[01])\.\d{1,3}\.\d{1,3}):(\d{2,5})$/;
-var DENKVIS_FILE = /^(tube\.js|tube\.css|feed|fonts\/[a-z]+\.ttf)$/;
+var DENKVIS_FILE = /^(tube\.css|feed|fonts\/[a-z]+\.ttf)$/;
 app.get(/^\/denkvis\/([^/]+)\/(.+)$/, function (req, res) {
   var bridge = req.params[0];
   var file = req.params[1];
