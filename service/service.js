@@ -14,6 +14,33 @@ const corsOptions = {
 app.use(cors(corsOptions));
 
 const PORT = global.isTizenTube ? 8095 : 8085;
+
+// Denkvis Tube: relays the home screen's files from the Denkvis TV bridge in the LAN. Only private
+// IPv4 bridges and a fixed set of files, so the relay cannot be aimed at the internet or the TV itself.
+const http = require('http');
+const DENKVIS_BRIDGE = /^(10\.\d{1,3}\.\d{1,3}\.\d{1,3}|192\.168\.\d{1,3}\.\d{1,3}|172\.(1[6-9]|2\d|3[01])\.\d{1,3}\.\d{1,3}):(\d{2,5})$/;
+const DENKVIS_FILE = /^(tube\.js|tube\.css|feed|fonts\/[a-z]+\.ttf)$/;
+
+app.get(/^\/denkvis\/([^/]+)\/(.+)$/, (req, res) => {
+    const bridge = req.params[0];
+    const file = req.params[1];
+    if (!DENKVIS_BRIDGE.test(bridge) || !DENKVIS_FILE.test(file)) {
+        res.status(404).end();
+        return;
+    }
+    const [host, port] = bridge.split(':');
+    const upstream = http.get({ host, port: Number(port), path: '/tube/' + file, timeout: 15000 }, (r) => {
+        res.status(r.statusCode);
+        ['content-type', 'cache-control'].forEach((h) => {
+            if (r.headers[h]) res.setHeader(h, r.headers[h]);
+        });
+        r.pipe(res);
+    });
+    upstream.on('timeout', () => upstream.destroy(new Error('timeout')));
+    upstream.on('error', () => {
+        if (!res.headersSent) res.status(502).end();
+    });
+});
 const apps = {
     "YouTube": {
         name: "YouTube",
@@ -32,8 +59,8 @@ const apps = {
                     [
                         new tizen.ApplicationControlData("module", [JSON.stringify(
                             {
-                                moduleName: '@foxreis/tizentube',
-                                moduleType: 'npm',
+                                moduleName: 'bluescreen/TizenTube@denkvis',
+                                moduleType: 'gh',
                                 args: launchData
                             }
                         )])

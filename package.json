@@ -1,8 +1,8 @@
 {
   "name": "@foxreis/tizentube",
-  "appName": "TizenTube",
-  "version": "1.15.2",
-  "description": "TizenTube is an ad-free and sponsor-free solution for your favourite streaming website on your Tizen (Samsung) TVs.",
+  "appName": "Denkvis Tube",
+  "version": "1.15.2-denkvis.1",
+  "description": "TizenTube with a home screen of your own channels (Denkvis Tube), ad-free and sponsor-free on Tizen (Samsung) TVs.",
   "packageType": "mods",
   "websiteURL": "https://youtube.com/tv?additionalDataUrl=http%3A%2F%2Flocalhost%3A8085%2Fdial%2Fapps%2FYouTube",
   "main": "dist/userScript.js",
@@ -16,10 +16,14 @@
     "MediaFastForward",
     "MediaRewind",
     "MediaTrackNext",
-    "MediaTrackPrevious"
+    "MediaTrackPrevious",
+    "ColorF0Red",
+    "ColorF1Green",
+    "ColorF2Yellow",
+    "ColorF3Blue"
   ],
   "repository": {
-    "url": "https://github.com/reisxd/TizenTube"
+    "url": "https://github.com/bluescreen/TizenTube"
   },
   "license": "GPL-3.0-only"
 }
