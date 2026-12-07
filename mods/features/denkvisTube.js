@@ -11,7 +11,11 @@
   var BRIDGE_KEY = "denkvisBridge", DEFAULT_BRIDGE = "192.168.0.49:4950";
   var bridge = DEFAULT_BRIDGE;
   try { bridge = localStorage.getItem(BRIDGE_KEY) || DEFAULT_BRIDGE; } catch (e) { /* storage blocked */ }
-  var BASE = "http://127.0.0.1:8085/denkvis/" + bridge + "/";
+  // localhost, not 127.0.0.1: YouTube itself reaches the service under that name (additionalDataUrl)
+  var SERVICE = "http://localhost:8085";
+  var BASE = SERVICE + "/denkvis/" + bridge + "/";
+  var violations = [];
+  document.addEventListener("securitypolicyviolation", function (e) { violations.push(e.violatedDirective); });
   var CACHE = "denkvisTubeFeed";
   var STRIP_VISIBLE = 5;        // tiles that fit beside each other before the strip slides
   var TILE_STEP = 336;          // tile width + gap, as in tube.css
@@ -50,10 +54,34 @@
         render(feed);
       } catch (e) { /* a broken answer keeps what is on screen */ }
     };
-    x.onerror = x.ontimeout = function () { if (!rows.length) say("BRIDGE NICHT ERREICHBAR · " + bridge + " · GELB = NORMALES YOUTUBE"); };
+    x.onerror = x.ontimeout = function () { if (!rows.length) diagnose(); };
     x.send();
   }
   function say(text) { var e = document.getElementById("dvtube-empty"); if (e) e.textContent = text; }
+
+  // On the TV there is no console to read, so a failed load names which hop broke on screen:
+  // the page's CSP, the module's service under either loopback name, or the bridge behind it.
+  function probe(url, done) {
+    var x = new XMLHttpRequest();
+    try { x.open("GET", url); } catch (e) { return done("BLOCKIERT"); }
+    x.timeout = 5000;
+    x.onload = function () { done(String(x.status)); };
+    x.onerror = function () { done("FEHLER"); };
+    x.ontimeout = function () { done("TIMEOUT"); };
+    try { x.send(); } catch (e) { done("BLOCKIERT"); }
+  }
+  function diagnose() {
+    var out = {};
+    var checks = [["DIENST localhost", SERVICE + "/dial/apps/YouTube"], ["DIENST 127.0.0.1", "http://127.0.0.1:8085/dial/apps/YouTube"], ["BRIDGE", BASE + "feed"]];
+    checks.forEach(function (c) {
+      probe(c[1], function (r) {
+        out[c[0]] = r;
+        if (Object.keys(out).length < checks.length) return;
+        say("BRIDGE NICHT ERREICHBAR (" + bridge + ") · " + checks.map(function (k) { return k[0] + ": " + out[k[0]]; }).join(" · ") +
+            (violations.length ? " · CSP: " + violations.join(", ") : "") + " · GELB = NORMALES YOUTUBE");
+      });
+    });
+  }
 
   // fetched as text and inlined: a <link> to another origin may fall under the page's CSP as well
   function loadStyle() {
